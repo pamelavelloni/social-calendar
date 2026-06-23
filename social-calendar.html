@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📅 Social Calendar — Pamsullaluna</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #f4f6f6;
+  --surface: #ffffff;
+  --border: #d8e2e2;
+  --text: #222222;
+  --muted: #5a6b6c;
+  --primary: #d36135;
+  --primary-dark: #b8502a;
+  --primary-light: #fdf0eb;
+  --accent: #1a6d71;
+  --accent-light: #e6f2f2;
+  --danger: #c0392b;
+  --shadow: 0 1px 3px rgba(26,109,113,0.08);
+  --shadow-md: 0 4px 16px rgba(26,109,113,0.13);
+}
+
+body {
+  font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 14px;
+}
+
+/* ── HEADER ── */
+.header {
+  background: linear-gradient(135deg, #1a6d71 0%, #1d7a7f 100%);
+  border-bottom: none;
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 12px rgba(26,109,113,0.25);
+  flex-wrap: wrap;
+}
+
+.logo {
+  font-weight: 800;
+  font-size: 17px;
+  color: #ffffff;
+  letter-spacing: -0.3px;
+  flex-shrink: 0;
+}
+
+.month-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.nav-btn {
+  width: 30px; height: 30px;
+  border: 1px solid rgba(255,255,255,0.3);
+  border-radius: 7px;
+  background: rgba(255,255,255,0.1);
+  cursor: pointer;
+  font-size: 16px;
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.15s;
+  color: #ffffff;
+}
+.nav-btn:hover { background: rgba(255,255,255,0.2); }
+
+.month-title {
+  font-size: 16px;
+  font-weight: 700;
+  min-width: 155px;
+  text-align: center;
+  color: #ffffff;
+}
+
+.today-btn {
+  padding: 4px 10px;
+  border: 1px solid rgba(255,255,255,0.3);
+  border-radius: 6px;
+  background: rgba(255,255,255,0.1);
+  cursor: pointer;
+  font-size: 12px;
+  color: rgba(255,255,255,0.85);
+  transition: all 0.15s;
+}
+.today-btn:hover { background: rgba(255,255,255,0.2); color: #ffffff; }
+
+.filters {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  flex: 1;
+}
+
+.chip {
+  border: 1px solid rgba(255,255,255,0.3);
+  background: rgba(255,255,255,0.12);
+  border-radius: 20px;
+  padding: 4px 11px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+  color: rgba(255,255,255,0.9);
+}
+.chip.active { background: var(--primary); border-color: var(--primary); color: white; }
+.chip:not(.active):hover { background: rgba(255,255,255,0.2); color: white; }
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.sync-label {
+  font-size: 12px;
+  color: rgba(255,255,255,0.7);
+}
+
+.btn {
+  padding: 7px 14px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: 'Montserrat', sans-serif;
+  transition: all 0.15s;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.btn-primary { background: var(--primary); color: white; box-shadow: 0 2px 8px rgba(211,97,53,0.35); }
+.btn-primary:hover { background: var(--primary-dark); box-shadow: 0 3px 12px rgba(211,97,53,0.45); }
+.btn-outline { background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.35); color: white; }
+.btn-outline:hover { background: rgba(255,255,255,0.25); }
+.btn-icon {
+  width: 34px; height: 34px; padding: 0;
+  border-radius: 8px; border: 1px solid rgba(255,255,255,0.3);
+  background: rgba(255,255,255,0.12); cursor: pointer; font-size: 17px;
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.15s;
+}
+.btn-icon:hover { background: rgba(255,255,255,0.22); }
+
+/* ── CALENDAR ── */
+.cal-wrap {
+  padding: 14px 16px 40px;
+}
+
+.days-header {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  margin-bottom: 4px;
+}
+
+.day-label {
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 6px 0;
+}
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.day-cell {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  min-height: 115px;
+  padding: 5px;
+  position: relative;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  overflow: hidden;
+}
+
+.day-cell:hover { border-color: #1a6d71; }
+
+.day-cell.other-month { background: #edf0f0; border-color: #d0dbdb; opacity: 0.6; }
+.day-cell.today { border-color: var(--primary); border-width: 2px; box-shadow: 0 0 0 2px rgba(211,97,53,0.12); }
+.day-cell.drag-over { background: var(--primary-light); border-color: var(--primary); box-shadow: 0 0 0 3px rgba(211,97,53,0.15); }
+
+.day-number {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  text-align: right;
+  line-height: 1;
+  margin-bottom: 3px;
+  padding: 1px 2px;
+}
+
+.day-cell.today .day-number {
+  color: white;
+  background: linear-gradient(135deg, var(--primary), #e87b54);
+  border-radius: 4px;
+  padding: 2px 5px;
+  display: inline-block;
+  float: right;
+  font-size: 11px;
+}
+
+.add-btn {
+  position: absolute;
+  top: 5px; left: 5px;
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: var(--primary-light);
+  color: var(--primary);
+  border: 1px solid rgba(211,97,53,0.2);
+  cursor: pointer;
+  font-size: 15px;
+  line-height: 1;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+  font-weight: 300;
+}
+.day-cell:hover .add-btn { display: flex; }
+.add-btn:hover { background: var(--primary); color: white; border-color: var(--primary); }
+
+/* ── POST CARDS ── */
+.post-card {
+  border-radius: 6px;
+  padding: 5px 7px;
+  margin-top: 3px;
+  cursor: grab;
+  border-left: 3px solid;
+  box-shadow: var(--shadow);
+  transition: box-shadow 0.15s, transform 0.1s, opacity 0.15s;
+  position: relative;
+  user-select: none;
+  overflow: hidden;
+}
+.post-card:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
+.post-card.dragging { opacity: 0.35; cursor: grabbing; }
+.post-card:active { cursor: grabbing; }
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 2px;
+}
+
+.card-platform {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: flex; align-items: center; gap: 3px;
+}
+
+.card-status { font-size: 12px; }
+
+.card-title {
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--text);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.card-empty { font-style: italic; color: var(--muted); }
+.card-time { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+/* ── MODALS ── */
+.overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.35);
+  z-index: 200;
+  display: flex; align-items: center; justify-content: center;
+  backdrop-filter: blur(3px);
+}
+.overlay.hidden { display: none; }
+
+.modal {
+  background: var(--surface);
+  border-radius: 18px;
+  padding: 24px;
+  width: 560px;
+  max-width: 96vw;
+  max-height: 92vh;
+  overflow-y: auto;
+  box-shadow: 0 24px 64px rgba(0,0,0,0.18);
+}
+
+.modal-lg { width: 700px; }
+
+.modal-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.modal-title {
+  font-size: 17px; font-weight: 700; color: var(--text);
+}
+
+.close-btn {
+  width: 30px; height: 30px;
+  border-radius: 7px; border: none;
+  background: var(--bg); cursor: pointer; font-size: 19px;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--muted); transition: background 0.15s;
+}
+.close-btn:hover { background: var(--border); }
+
+.field { margin-bottom: 14px; }
+
+.field-label {
+  display: block;
+  font-size: 11px; font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase; letter-spacing: 0.05em;
+  margin-bottom: 6px;
+}
+
+.field-input, .field-textarea {
+  width: 100%;
+  border: 1.5px solid var(--border);
+  border-radius: 9px;
+  padding: 9px 12px;
+  font-size: 14px;
+  font-family: inherit;
+  color: var(--text);
+  background: var(--surface);
+  transition: border-color 0.15s;
+  outline: none;
+}
+.field-input:focus, .field-textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(26,109,113,0.1); }
+
+.field-textarea {
+  resize: vertical;
+  min-height: 110px;
+  line-height: 1.55;
+}
+
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+/* Platform selector */
+.platform-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 7px;
+}
+
+.plat-btn {
+  border: 2px solid var(--border);
+  border-radius: 9px;
+  padding: 8px 4px 6px;
+  cursor: pointer;
+  text-align: center;
+  font-size: 11px;
+  background: var(--surface);
+  transition: all 0.15s;
+  line-height: 1.3;
+}
+.plat-btn .pe { font-size: 20px; display: block; margin-bottom: 3px; }
+.plat-btn.sel { border-color: var(--primary); background: var(--primary-light); font-weight: 600; }
+.plat-btn:not(.sel):hover { border-color: var(--primary); background: var(--primary-light); }
+
+/* Status selector */
+.status-row { display: flex; gap: 7px; }
+
+.stat-btn {
+  flex: 1;
+  border: 2px solid var(--border);
+  border-radius: 9px;
+  padding: 7px 4px 5px;
+  cursor: pointer;
+  text-align: center;
+  font-size: 11px;
+  background: var(--surface);
+  transition: all 0.15s;
+  line-height: 1.3;
+}
+.stat-btn .se { font-size: 16px; display: block; margin-bottom: 2px; }
+.stat-btn.sel { border-color: var(--primary); background: var(--primary-light); font-weight: 600; }
+.stat-btn:not(.sel):hover { border-color: var(--primary); background: var(--primary-light); }
+
+/* Modal footer */
+.modal-foot {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.btn-danger { background: #fde8e8; color: var(--danger); border: none; font-family: 'Montserrat', sans-serif; }
+.btn-danger:hover { background: #fad0d0; }
+
+/* Char counter */
+.char-count {
+  font-size: 11px; color: var(--muted);
+  text-align: right; margin-top: 4px;
+}
+.char-warn { color: #F59E0B; }
+.char-over { color: var(--danger); }
+
+/* Settings */
+.code-block {
+  background: #1E1B2E;
+  color: #CDD6F4;
+  border-radius: 10px;
+  padding: 14px 14px 14px 16px;
+  font-family: 'SF Mono', 'Monaco', 'Consolas', monospace;
+  font-size: 11.5px;
+  line-height: 1.55;
+  overflow-x: auto;
+  position: relative;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.copy-btn {
+  position: sticky;
+  top: 0; right: 0;
+  float: right;
+  background: rgba(255,255,255,0.12);
+  border: none; border-radius: 5px;
+  color: #CDD6F4; padding: 3px 9px;
+  font-size: 11px; cursor: pointer;
+  transition: background 0.15s;
+  margin-left: 8px;
+}
+.copy-btn:hover { background: rgba(255,255,255,0.22); }
+
+.steps { }
+.step { display: flex; gap: 10px; margin-bottom: 11px; align-items: flex-start; }
+.step-n {
+  width: 22px; height: 22px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary), #e87b54);
+  color: white;
+  font-size: 12px; font-weight: 700; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.step-t { font-size: 13px; line-height: 1.5; padding-top: 2px; }
+.step-t strong { color: var(--accent); }
+
+/* Toast */
+.toast {
+  position: fixed; bottom: 20px; right: 20px;
+  background: var(--accent);
+  color: white;
+  padding: 11px 18px; border-radius: 9px;
+  font-size: 13px; font-weight: 600;
+  font-family: 'Montserrat', sans-serif;
+  z-index: 400;
+  opacity: 0; transform: translateY(6px);
+  transition: all 0.25s;
+  pointer-events: none;
+  box-shadow: 0 4px 16px rgba(26,109,113,0.3);
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+.toast.ok { background: var(--primary); box-shadow: 0 4px 16px rgba(211,97,53,0.3); }
+.toast.err { background: var(--danger); box-shadow: 0 4px 16px rgba(192,57,43,0.3); }
+
+/* Modal override — bottoni su sfondo bianco */
+.modal .btn-outline {
+  background: none;
+  border: 1.5px solid var(--border);
+  color: var(--text);
+}
+.modal .btn-outline:hover { background: var(--bg); }
+
+.modal .close-btn {
+  background: var(--bg);
+  color: var(--muted);
+}
+.modal .close-btn:hover { background: var(--border); }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- ═══ HEADER ═══ -->
+<header class="header">
+  <div class="logo">📅 Social Calendar <span style="font-weight:500;font-size:13px;opacity:0.75;margin-left:4px;">@pamsullaluna</span></div>
+
+  <div class="month-nav">
+    <button class="nav-btn" onclick="changeMonth(-1)">‹</button>
+    <div class="month-title" id="monthTitle"></div>
+    <button class="nav-btn" onclick="changeMonth(1)">›</button>
+    <button class="today-btn" onclick="goToday()">oggi</button>
+  </div>
+
+  <div class="filters" id="filters"></div>
+
+  <div class="header-right">
+    <span class="sync-label" id="syncLabel">—</span>
+    <button class="btn btn-primary" id="saveBtn" onclick="syncSave()">☁️ Salva</button>
+    <button class="btn btn-outline" onclick="syncLoad(false)">↓ Carica</button>
+    <button class="btn-icon" onclick="openSettings()" title="Impostazioni">⚙️</button>
+  </div>
+</header>
+
+<!-- ═══ CALENDAR ═══ -->
+<div class="cal-wrap">
+  <div class="days-header">
+    <div class="day-label">Lun</div>
+    <div class="day-label">Mar</div>
+    <div class="day-label">Mer</div>
+    <div class="day-label">Gio</div>
+    <div class="day-label">Ven</div>
+    <div class="day-label">Sab</div>
+    <div class="day-label">Dom</div>
+  </div>
+  <div class="cal-grid" id="calGrid"></div>
+</div>
+
+<!-- ═══ EDIT MODAL ═══ -->
+<div class="overlay hidden" id="editOverlay">
+  <div class="modal" id="editModal">
+    <div class="modal-head">
+      <div class="modal-title" id="editTitle">Nuovo Post</div>
+      <button class="close-btn" onclick="closeEdit()">×</button>
+    </div>
+
+    <div class="field">
+      <label class="field-label">Piattaforma</label>
+      <div class="platform-grid" id="platGrid"></div>
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label class="field-label">Data</label>
+        <input type="date" class="field-input" id="fDate">
+      </div>
+      <div class="field">
+        <label class="field-label">Orario (opzionale)</label>
+        <input type="time" class="field-input" id="fTime">
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field-label">Stato</label>
+      <div class="status-row" id="statRow"></div>
+    </div>
+
+    <div class="field">
+      <label class="field-label">Titolo / Tema del post</label>
+      <input type="text" class="field-input" id="fTitle"
+        placeholder="es. 3 errori che bloccano la crescita su Instagram…">
+    </div>
+
+    <div class="field">
+      <label class="field-label">Caption</label>
+      <textarea class="field-textarea" id="fCaption" rows="6"
+        placeholder="Scrivi la caption completa qui…"
+        oninput="updateCount()"></textarea>
+      <div class="char-count" id="charCount">0 / 2.200</div>
+    </div>
+
+    <div class="field">
+      <label class="field-label">Hashtags</label>
+      <input type="text" class="field-input" id="fHashtags"
+        placeholder="#marketing #instagram #crescita">
+    </div>
+
+    <div class="field">
+      <label class="field-label">Note interne</label>
+      <input type="text" class="field-input" id="fNotes"
+        placeholder="Link, riferimenti grafici, idee…">
+    </div>
+
+    <div class="modal-foot">
+      <button class="btn btn-danger" id="delBtn" onclick="deletePost()">🗑 Elimina</button>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-outline" onclick="closeEdit()">Annulla</button>
+        <button class="btn btn-primary" onclick="savePost()">Salva post</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SETTINGS MODAL ═══ -->
+<div class="overlay hidden" id="settingsOverlay">
+  <div class="modal modal-lg">
+    <div class="modal-head">
+      <div class="modal-title">⚙️ Connessione Google Sheets</div>
+      <button class="close-btn" onclick="closeSettings()">×</button>
+    </div>
+
+    <div class="field">
+      <label class="field-label">URL del tuo Apps Script</label>
+      <input type="text" class="field-input" id="scriptInput"
+        placeholder="https://script.google.com/macros/s/…/exec">
+      <div style="display:flex;gap:8px;margin-top:8px;">
+        <button class="btn btn-primary" onclick="saveUrl()">Salva URL</button>
+        <button class="btn btn-outline" onclick="testConn()">Testa connessione</button>
+      </div>
+    </div>
+
+    <div style="margin-top:22px;">
+      <div class="field-label" style="margin-bottom:12px;">
+        Setup iniziale Google Sheets (una volta sola)
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-n">1</div>
+          <div class="step-t">Crea un nuovo <strong>Google Sheet</strong> vuoto su sheets.google.com</div>
+        </div>
+        <div class="step">
+          <div class="step-n">2</div>
+          <div class="step-t">Vai su <strong>Estensioni → Apps Script</strong>, sostituisci tutto il codice con quello qui sotto e salva (💾)</div>
+        </div>
+      </div>
+
+      <div class="code-block">
+        <button class="copy-btn" onclick="copyCode()">📋 Copia tutto</button>
+        <pre id="codeEl"></pre>
+      </div>
+
+      <div class="steps" style="margin-top:14px;">
+        <div class="step">
+          <div class="step-n">3</div>
+          <div class="step-t">Clicca <strong>Distribuisci → Nuova distribuzione</strong> → tipo <strong>"App web"</strong> → esegui come <strong>"Me"</strong> → accesso <strong>"Chiunque"</strong> → clicca <strong>Distribuisci</strong> e autorizza con il tuo account Google</div>
+        </div>
+        <div class="step">
+          <div class="step-n">4</div>
+          <div class="step-t">Copia l'<strong>URL dell'app web</strong> e incollalo nel campo qui sopra, poi clicca <strong>Salva URL</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-foot">
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-outline" onclick="exportJSON()">📥 Backup JSON</button>
+        <button class="btn btn-outline" onclick="importJSON()">📤 Importa JSON</button>
+      </div>
+      <button class="btn btn-outline" onclick="closeSettings()">Chiudi</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TOAST ═══ -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ──────────────────────────────────────────
+// COSTANTI
+// ──────────────────────────────────────────
+const PLATS = {
+  instagram: { label: 'Instagram', e: '📸', color: '#E1306C' },
+  tiktok:    { label: 'TikTok',    e: '🎵', color: '#2B2B2B' },
+  facebook:  { label: 'Facebook',  e: '👥', color: '#1877F2' },
+  linkedin:  { label: 'LinkedIn',  e: '💼', color: '#0A66C2' },
+  pinterest: { label: 'Pinterest', e: '📌', color: '#E60023' },
+};
+
+const STATS = {
+  idea:       { label: 'Idea',       e: '💡' },
+  bozza:      { label: 'Bozza',      e: '✏️' },
+  pronto:     { label: 'Pronto',     e: '✅' },
+  pubblicato: { label: 'Pubblicato', e: '📤' },
+};
+
+const MONTHS = ['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno',
+                'Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'];
+
+const APPS_SCRIPT_CODE = `const SHEET_NAME = 'SocialCalendar';
+
+function getSheet() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let s = ss.getSheetByName(SHEET_NAME);
+  if (!s) {
+    s = ss.insertSheet(SHEET_NAME);
+    const h = ['id','date','time','platform','status','title','caption','hashtags','notes','createdAt'];
+    s.appendRow(h);
+    s.setFrozenRows(1);
+    s.getRange(1,1,1,h.length).setFontWeight('bold');
+    s.setColumnWidths(1, h.length, 150);
+  }
+  return s;
+}
+
+function doGet(e) {
+  const s = getSheet();
+  const rows = s.getDataRange().getValues();
+  const headers = rows[0];
+  const posts = rows.slice(1)
+    .filter(r => r[0])
+    .map(r => {
+      const o = {};
+      headers.forEach((k, i) => o[k] = String(r[i] != null ? r[i] : ''));
+      return o;
+    });
+  const json = JSON.stringify({ posts, ts: new Date().toISOString() });
+  const cb = e && e.parameter && e.parameter.callback;
+  if (cb) {
+    return ContentService
+      .createTextOutput(cb + '(' + json + ')')
+      .setMimeType(ContentService.MimeType.JAVASCRIPT);
+  }
+  return ContentService
+    .createTextOutput(json)
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  try {
+    const payload = JSON.parse(e.postData.contents);
+    const s = getSheet();
+    const headers = ['id','date','time','platform','status','title','caption','hashtags','notes','createdAt'];
+    const lastRow = s.getLastRow();
+    if (lastRow > 1) s.deleteRows(2, lastRow - 1);
+    if (payload.posts && payload.posts.length > 0) {
+      const rows = payload.posts.map(p => headers.map(k => p[k] != null ? p[k] : ''));
+      s.getRange(2, 1, rows.length, headers.length).setValues(rows);
+    }
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: true, n: (payload.posts || []).length }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch(err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: false, error: err.message }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}`;
+
+// ──────────────────────────────────────────
+// STATO
+// ──────────────────────────────────────────
+let posts     = [];
+let year      = new Date().getFullYear();
+let month     = new Date().getMonth();   // 0-based
+
+let editId    = null;
+let selPlat   = 'instagram';
+let selStat   = 'idea';
+let filters   = new Set(['all']);
+let dragId    = null;
+let scriptUrl = localStorage.getItem('sc_url') || '';
+
+// ──────────────────────────────────────────
+// INIT
+// ──────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  loadLocal();
+  buildPlatGrid();
+  buildStatGrid();
+  renderFilters();
+  renderCal();
+
+  document.getElementById('scriptInput').value = scriptUrl;
+  document.getElementById('codeEl').textContent = APPS_SCRIPT_CODE;
+
+  document.getElementById('editOverlay').addEventListener('click', e => {
+    if (e.target === e.currentTarget) closeEdit();
+  });
+  document.getElementById('settingsOverlay').addEventListener('click', e => {
+    if (e.target === e.currentTarget) closeSettings();
+  });
+
+  if (scriptUrl) syncLoad(true);
+});
+
+// ──────────────────────────────────────────
+// RENDER CALENDARIO
+// ──────────────────────────────────────────
+function renderCal() {
+  document.getElementById('monthTitle').textContent = `${MONTHS[month]} ${year}`;
+  const grid = document.getElementById('calGrid');
+  grid.innerHTML = '';
+
+  const todayStr = dateStr(new Date());
+  const first    = new Date(year, month, 1);
+  const last     = new Date(year, month + 1, 0);
+
+  // Offset lunedì (0=Lun … 6=Dom)
+  let offset = first.getDay() - 1;
+  if (offset < 0) offset = 6;
+
+  const total = Math.ceil((offset + last.getDate()) / 7) * 7;
+
+  for (let i = 0; i < total; i++) {
+    const d  = new Date(year, month, 1 + (i - offset));
+    const ds = dateStr(d);
+    const inMonth = d.getMonth() === month;
+    const isToday = ds === todayStr;
+
+    const dayPosts = getForDate(ds);
+
+    const cell = document.createElement('div');
+    cell.className = 'day-cell' +
+      (!inMonth ? ' other-month' : '') +
+      (isToday  ? ' today'       : '');
+    cell.dataset.date = ds;
+
+    cell.addEventListener('dragover',  onDragOver);
+    cell.addEventListener('dragleave', onDragLeave);
+    cell.addEventListener('drop',      onDrop);
+
+    // Pulsante +
+    const addB = document.createElement('button');
+    addB.className = 'add-btn';
+    addB.textContent = '+';
+    addB.title = 'Nuovo post';
+    addB.addEventListener('click', ev => { ev.stopPropagation(); openNew(ds); });
+    cell.appendChild(addB);
+
+    // Numero del giorno
+    const dn = document.createElement('div');
+    dn.className = 'day-number';
+    dn.textContent = d.getDate();
+    cell.appendChild(dn);
+
+    // Cards post
+    const visible = filters.has('all')
+      ? dayPosts
+      : dayPosts.filter(p => filters.has(p.platform));
+
+    visible
+      .sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'))
+      .forEach(p => cell.appendChild(makeCard(p)));
+
+    grid.appendChild(cell);
+  }
+}
+
+function makeCard(post) {
+  const pl = PLATS[post.platform] || PLATS.instagram;
+  const st = STATS[post.status]   || STATS.idea;
+
+  const card = document.createElement('div');
+  card.className = 'post-card';
+  card.dataset.pid = post.id;
+  card.draggable = true;
+  card.style.borderLeftColor = pl.color;
+  card.style.backgroundColor = pl.color + '10';
+
+  const hasContent = post.title || post.caption;
+  const preview = post.title ||
+    (post.caption ? post.caption.slice(0, 65) + (post.caption.length > 65 ? '…' : '') : '');
+
+  card.innerHTML =
+    `<div class="card-header">` +
+      `<span class="card-platform" style="color:${pl.color}">${pl.e} ${pl.label}</span>` +
+      `<span class="card-status" title="${st.label}">${st.e}</span>` +
+    `</div>` +
+    `<div class="card-title ${hasContent ? '' : 'card-empty'}">` +
+      (hasContent ? escH(preview) : 'Contenuto da scrivere…') +
+    `</div>` +
+    (post.time ? `<div class="card-time">🕐 ${post.time}</div>` : '');
+
+  card.addEventListener('click', () => openEdit(post.id));
+  card.addEventListener('dragstart', ev => startDrag(ev, post.id));
+  card.addEventListener('dragend', endDrag);
+  return card;
+}
+
+// ──────────────────────────────────────────
+// FILTRI
+// ──────────────────────────────────────────
+function renderFilters() {
+  const c = document.getElementById('filters');
+  c.innerHTML = '';
+  c.appendChild(chipEl('all', '🗓 Tutti', filters.has('all')));
+  Object.entries(PLATS).forEach(([k, p]) =>
+    c.appendChild(chipEl(k, `${p.e} ${p.label}`, filters.has(k) && !filters.has('all')))
+  );
+}
+
+function chipEl(key, label, active) {
+  const b = document.createElement('button');
+  b.className = 'chip' + (active ? ' active' : '');
+  b.textContent = label;
+  b.addEventListener('click', () => toggleFilter(key));
+  return b;
+}
+
+function toggleFilter(k) {
+  if (k === 'all') {
+    filters = new Set(['all']);
+  } else {
+    filters.delete('all');
+    filters.has(k) ? filters.delete(k) : filters.add(k);
+    if (filters.size === 0) filters.add('all');
+  }
+  renderFilters();
+  renderCal();
+}
+
+// ──────────────────────────────────────────
+// DRAG & DROP
+// ──────────────────────────────────────────
+function startDrag(ev, id) {
+  dragId = id;
+  ev.dataTransfer.effectAllowed = 'move';
+  setTimeout(() => {
+    const el = document.querySelector(`[data-pid="${id}"]`);
+    if (el) el.classList.add('dragging');
+  }, 0);
+}
+
+function endDrag() {
+  document.querySelectorAll('.post-card.dragging')
+    .forEach(el => el.classList.remove('dragging'));
+  dragId = null;
+}
+
+function onDragOver(ev) {
+  ev.preventDefault();
+  ev.dataTransfer.dropEffect = 'move';
+  ev.currentTarget.classList.add('drag-over');
+}
+
+function onDragLeave(ev) {
+  if (!ev.currentTarget.contains(ev.relatedTarget))
+    ev.currentTarget.classList.remove('drag-over');
+}
+
+function onDrop(ev) {
+  ev.preventDefault();
+  const cell = ev.currentTarget;
+  cell.classList.remove('drag-over');
+  if (!dragId) return;
+  const p = posts.find(x => x.id === dragId);
+  if (p && cell.dataset.date) {
+    p.date = cell.dataset.date;
+    saveLocal();
+    renderCal();
+    toast('Post spostato ✓');
+  }
+}
+
+// ──────────────────────────────────────────
+// MODAL EDIT
+// ──────────────────────────────────────────
+function buildPlatGrid() {
+  const g = document.getElementById('platGrid');
+  Object.entries(PLATS).forEach(([k, p]) => {
+    const b = document.createElement('button');
+    b.className = 'plat-btn';
+    b.dataset.k = k;
+    b.innerHTML = `<span class="pe">${p.e}</span>${p.label}`;
+    b.addEventListener('click', () => { selPlat = k; refreshPlat(); });
+    g.appendChild(b);
+  });
+}
+
+function buildStatGrid() {
+  const g = document.getElementById('statRow');
+  Object.entries(STATS).forEach(([k, s]) => {
+    const b = document.createElement('button');
+    b.className = 'stat-btn';
+    b.dataset.k = k;
+    b.innerHTML = `<span class="se">${s.e}</span>${s.label}`;
+    b.addEventListener('click', () => { selStat = k; refreshStat(); });
+    g.appendChild(b);
+  });
+}
+
+function refreshPlat() {
+  document.querySelectorAll('.plat-btn')
+    .forEach(b => b.classList.toggle('sel', b.dataset.k === selPlat));
+}
+
+function refreshStat() {
+  document.querySelectorAll('.stat-btn')
+    .forEach(b => b.classList.toggle('sel', b.dataset.k === selStat));
+}
+
+function openNew(ds) {
+  editId = null;
+  selPlat = 'instagram';
+  selStat = 'idea';
+  document.getElementById('editTitle').textContent  = '✨ Nuovo Post';
+  document.getElementById('fDate').value            = ds;
+  document.getElementById('fTime').value            = '';
+  document.getElementById('fTitle').value           = '';
+  document.getElementById('fCaption').value         = '';
+  document.getElementById('fHashtags').value        = '';
+  document.getElementById('fNotes').value           = '';
+  document.getElementById('delBtn').style.display   = 'none';
+  updateCount();
+  refreshPlat();
+  refreshStat();
+  document.getElementById('editOverlay').classList.remove('hidden');
+  setTimeout(() => document.getElementById('fTitle').focus(), 80);
+}
+
+function openEdit(id) {
+  const p = posts.find(x => x.id === id);
+  if (!p) return;
+  editId  = id;
+  selPlat = p.platform || 'instagram';
+  selStat = p.status   || 'idea';
+  document.getElementById('editTitle').textContent  = '✏️ Modifica Post';
+  document.getElementById('fDate').value            = p.date     || '';
+  document.getElementById('fTime').value            = p.time     || '';
+  document.getElementById('fTitle').value           = p.title    || '';
+  document.getElementById('fCaption').value         = p.caption  || '';
+  document.getElementById('fHashtags').value        = p.hashtags || '';
+  document.getElementById('fNotes').value           = p.notes    || '';
+  document.getElementById('delBtn').style.display   = 'inline-flex';
+  updateCount();
+  refreshPlat();
+  refreshStat();
+  document.getElementById('editOverlay').classList.remove('hidden');
+}
+
+function closeEdit() {
+  document.getElementById('editOverlay').classList.add('hidden');
+  editId = null;
+}
+
+function savePost() {
+  const date = document.getElementById('fDate').value;
+  if (!date) { toast('Seleziona una data', 'err'); return; }
+
+  const data = {
+    platform: selPlat,
+    status:   selStat,
+    date,
+    time:     document.getElementById('fTime').value,
+    title:    document.getElementById('fTitle').value.trim(),
+    caption:  document.getElementById('fCaption').value.trim(),
+    hashtags: document.getElementById('fHashtags').value.trim(),
+    notes:    document.getElementById('fNotes').value.trim(),
+  };
+
+  if (editId) {
+    const i = posts.findIndex(x => x.id === editId);
+    if (i !== -1) posts[i] = { ...posts[i], ...data };
+  } else {
+    data.id        = 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+    data.createdAt = new Date().toISOString();
+    posts.push(data);
+  }
+
+  saveLocal();
+  renderCal();
+  closeEdit();
+  toast(editId ? 'Post aggiornato ✓' : 'Post creato ✓', 'ok');
+}
+
+function deletePost() {
+  if (!editId) return;
+  if (!confirm('Eliminare questo post?')) return;
+  posts = posts.filter(x => x.id !== editId);
+  saveLocal();
+  renderCal();
+  closeEdit();
+  toast('Post eliminato');
+}
+
+function updateCount() {
+  const n  = document.getElementById('fCaption').value.length;
+  const el = document.getElementById('charCount');
+  el.textContent = `${n.toLocaleString('it-IT')} / 2.200`;
+  el.className   = 'char-count' +
+    (n > 2200 ? ' char-over' : n > 1800 ? ' char-warn' : '');
+}
+
+// ──────────────────────────────────────────
+// NAVIGAZIONE MESE
+// ──────────────────────────────────────────
+function changeMonth(d) {
+  month += d;
+  if (month > 11) { month = 0; year++; }
+  if (month < 0)  { month = 11; year--; }
+  renderCal();
+}
+
+function goToday() {
+  const n = new Date();
+  year = n.getFullYear();
+  month = n.getMonth();
+  renderCal();
+}
+
+// ──────────────────────────────────────────
+// SETTINGS
+// ──────────────────────────────────────────
+function openSettings() {
+  document.getElementById('scriptInput').value = scriptUrl;
+  document.getElementById('settingsOverlay').classList.remove('hidden');
+}
+
+function closeSettings() {
+  document.getElementById('settingsOverlay').classList.add('hidden');
+}
+
+function saveUrl() {
+  scriptUrl = document.getElementById('scriptInput').value.trim();
+  localStorage.setItem('sc_url', scriptUrl);
+  toast('URL salvato ✓', 'ok');
+}
+
+async function testConn() {
+  if (!scriptUrl) { toast('Inserisci prima l\'URL', 'err'); return; }
+  toast('🔄 Connessione in corso…');
+  try {
+    const data = await jsonpGet(scriptUrl);
+    toast(`✅ Connesso — ${data.posts.length} post nel foglio`, 'ok');
+  } catch {
+    toast('❌ Connessione fallita — controlla URL e permessi', 'err');
+  }
+}
+
+function copyCode() {
+  navigator.clipboard.writeText(APPS_SCRIPT_CODE)
+    .then(() => toast('Codice copiato ✓', 'ok'))
+    .catch(() => {
+      const ta = document.createElement('textarea');
+      ta.value = APPS_SCRIPT_CODE;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      toast('Codice copiato ✓', 'ok');
+    });
+}
+
+// ──────────────────────────────────────────
+// GOOGLE SHEETS SYNC
+// ──────────────────────────────────────────
+
+// SAVE: POST con text/plain (no CORS preflight, funziona da file locale)
+async function syncSave() {
+  if (!scriptUrl) { toast('Configura l\'URL dello script (⚙️)', 'err'); return; }
+  const btn = document.getElementById('saveBtn');
+  btn.textContent = '🔄 Salvataggio…';
+  btn.disabled = true;
+  setSyncLabel('🔄 Salvataggio…');
+
+  try {
+    await fetch(scriptUrl, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify({ posts }),
+    });
+    // no-cors → risposta opaca: verifica con GET
+    await wait(1500);
+    const check = await jsonpGet(scriptUrl);
+    if (Array.isArray(check.posts)) {
+      setSyncLabel(`☁️ Salvato ${timeNow()}`);
+      toast(`✅ ${check.posts.length} post salvati su Google Sheets`, 'ok');
+    } else {
+      throw new Error('Verifica fallita');
+    }
+  } catch(err) {
+    setSyncLabel('❌ Errore salvataggio');
+    toast('Errore: ' + err.message, 'err');
+  } finally {
+    btn.textContent = '☁️ Salva';
+    btn.disabled = false;
+  }
+}
+
+// LOAD: JSONP GET (funziona da file locale, nessun problema CORS)
+async function syncLoad(silent) {
+  if (!scriptUrl) {
+    if (!silent) toast('Configura prima l\'URL (⚙️)', 'err');
+    return;
+  }
+  if (!silent) { setSyncLabel('🔄 Caricamento…'); toast('🔄 Caricamento…'); }
+  try {
+    const data = await jsonpGet(scriptUrl);
+    if (Array.isArray(data.posts)) {
+      posts = data.posts;
+      saveLocal();
+      renderCal();
+      setSyncLabel(`☁️ Caricato ${timeNow()}`);
+      if (!silent) toast(`✅ ${posts.length} post caricati`, 'ok');
+    }
+  } catch {
+    setSyncLabel('📴 Offline');
+    if (!silent) toast('Impossibile caricare dal foglio', 'err');
+  }
+}
+
+// Helper JSONP
+function jsonpGet(url) {
+  return new Promise((resolve, reject) => {
+    const cbName = '__sc_' + Date.now();
+    let done = false;
+
+    const cleanup = () => {
+      delete window[cbName];
+      if (script.parentNode) script.parentNode.removeChild(script);
+    };
+
+    window[cbName] = data => {
+      done = true;
+      cleanup();
+      resolve(data);
+    };
+
+    const script = document.createElement('script');
+    script.src = url + (url.includes('?') ? '&' : '?') +
+      'callback=' + cbName + '&t=' + Date.now();
+    script.onerror = () => { cleanup(); reject(new Error('JSONP error')); };
+    document.head.appendChild(script);
+
+    setTimeout(() => {
+      if (!done) { cleanup(); reject(new Error('Timeout')); }
+    }, 12000);
+  });
+}
+
+// ──────────────────────────────────────────
+// IMPORT / EXPORT JSON
+// ──────────────────────────────────────────
+function exportJSON() {
+  const blob = new Blob(
+    [JSON.stringify({ posts, exportedAt: new Date().toISOString() }, null, 2)],
+    { type: 'application/json' }
+  );
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `social-calendar-${dateStr(new Date())}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function importJSON() {
+  const inp = document.createElement('input');
+  inp.type = 'file';
+  inp.accept = '.json';
+  inp.addEventListener('change', async () => {
+    try {
+      const txt = await inp.files[0].text();
+      const d   = JSON.parse(txt);
+      if (Array.isArray(d.posts)) {
+        posts = d.posts;
+        saveLocal();
+        renderCal();
+        toast(`✅ ${posts.length} post importati`, 'ok');
+      } else { toast('File non valido', 'err'); }
+    } catch { toast('File non valido', 'err'); }
+  });
+  inp.click();
+}
+
+// ──────────────────────────────────────────
+// UTILITY
+// ──────────────────────────────────────────
+function getForDate(ds) { return posts.filter(p => p.date === ds); }
+
+function dateStr(d) {
+  return d.getFullYear() + '-' +
+    String(d.getMonth() + 1).padStart(2, '0') + '-' +
+    String(d.getDate()).padStart(2, '0');
+}
+
+function setSyncLabel(t) { document.getElementById('syncLabel').textContent = t; }
+
+function timeNow() {
+  return new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+}
+
+function escH(s) {
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+function saveLocal() { localStorage.setItem('sc_posts', JSON.stringify(posts)); }
+
+function loadLocal() {
+  try {
+    const s = localStorage.getItem('sc_posts');
+    if (s) posts = JSON.parse(s);
+  } catch { posts = []; }
+}
+
+let _toastTimer;
+function toast(msg, type) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className   = 'toast show' + (type ? ' ' + type : '');
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(() => el.classList.remove('show'), 3500);
+}
+</script>
+</body>
+</html>
