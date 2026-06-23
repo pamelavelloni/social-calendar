@@ -224,22 +224,24 @@ body {
 .add-btn {
   position: absolute;
   top: 5px; left: 5px;
-  width: 20px; height: 20px;
+  width: 22px; height: 22px;
   border-radius: 50%;
-  background: var(--primary-light);
-  color: var(--primary);
-  border: 1px solid rgba(211,97,53,0.2);
+  background: var(--primary);
+  color: white;
+  border: none;
   cursor: pointer;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1;
   display: none;
   align-items: center;
   justify-content: center;
   transition: all 0.15s;
-  font-weight: 300;
+  font-weight: 400;
+  z-index: 10;
+  box-shadow: 0 2px 6px rgba(211,97,53,0.4);
 }
 .day-cell:hover .add-btn { display: flex; }
-.add-btn:hover { background: var(--primary); color: white; border-color: var(--primary); }
+.add-btn:hover { background: var(--primary-dark); transform: scale(1.1); }
 
 /* ── POST CARDS ── */
 .post-card {
@@ -493,6 +495,45 @@ body {
 }
 .modal .close-btn:hover { background: var(--border); }
 
+/* ── COPERTINA SINGOLA ── */
+.cover-slot {
+  width: 100%;
+  height: 110px;
+  border: 2px dashed var(--border);
+  border-radius: 10px;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  cursor: pointer; position: relative; overflow: hidden;
+  transition: all 0.15s; background: var(--bg);
+}
+.cover-slot:not(.has-img):hover {
+  border-color: var(--primary);
+  background: var(--primary-light);
+}
+.cover-slot.has-img { border-style: solid; border-color: var(--border); }
+.cover-slot img { width: 100%; height: 100%; object-fit: cover; }
+.slot-icon { font-size: 26px; opacity: 0.3; }
+.slot-lbl { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+.img-remove {
+  position: absolute; top: 6px; right: 6px;
+  width: 22px; height: 22px;
+  background: rgba(0,0,0,0.55); color: white;
+  border: none; border-radius: 50%; cursor: pointer;
+  font-size: 15px; line-height: 1;
+  display: flex; align-items: center; justify-content: center;
+  z-index: 2;
+}
+.img-remove:hover { background: rgba(192,57,43,0.9); }
+
+/* Thumbnail sulla card */
+.card-cover {
+  width: 100%; height: 60px;
+  border-radius: 4px; overflow: hidden;
+  margin-bottom: 5px; flex-shrink: 0;
+}
+.card-cover img { width: 100%; height: 100%; object-fit: cover; }
+
 /* Scrollbar */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
@@ -577,6 +618,12 @@ body {
         placeholder="Scrivi la caption completa qui…"
         oninput="updateCount()"></textarea>
       <div class="char-count" id="charCount">0 / 2.200</div>
+    </div>
+
+    <div class="field">
+      <label class="field-label">Copertina</label>
+      <div class="cover-slot" id="coverSlot" onclick="triggerImgUpload()"></div>
+      <div style="font-size:11px;color:var(--muted);margin-top:5px;">Salvata solo in locale, non su Sheets</div>
     </div>
 
     <div class="field">
@@ -759,6 +806,7 @@ let selStat   = 'idea';
 let filters   = new Set(['all']);
 let dragId    = null;
 let scriptUrl = localStorage.getItem('sc_url') || '';
+let postImage = null;  // base64 copertina singola
 
 // ──────────────────────────────────────────
 // INIT
@@ -861,7 +909,12 @@ function makeCard(post) {
   const preview = post.title ||
     (post.caption ? post.caption.slice(0, 65) + (post.caption.length > 65 ? '…' : '') : '');
 
+  const imgStrip = post.image
+    ? `<div class="card-cover"><img src="${post.image}" alt="copertina"></div>`
+    : '';
+
   card.innerHTML =
+    imgStrip +
     `<div class="card-header">` +
       `<span class="card-platform" style="color:${pl.color}">${pl.e} ${pl.label}</span>` +
       `<span class="card-status" title="${st.label}">${st.e}</span>` +
@@ -993,6 +1046,7 @@ function openNew(ds) {
   editId = null;
   selPlat = 'instagram';
   selStat = 'idea';
+  postImage = null;
   document.getElementById('editTitle').textContent  = '✨ Nuovo Post';
   document.getElementById('fDate').value            = ds;
   document.getElementById('fTime').value            = '';
@@ -1004,6 +1058,7 @@ function openNew(ds) {
   updateCount();
   refreshPlat();
   refreshStat();
+  renderCoverSlot();
   document.getElementById('editOverlay').classList.remove('hidden');
   setTimeout(() => document.getElementById('fTitle').focus(), 80);
 }
@@ -1014,6 +1069,7 @@ function openEdit(id) {
   editId  = id;
   selPlat = p.platform || 'instagram';
   selStat = p.status   || 'idea';
+  postImage = p.image || null;
   document.getElementById('editTitle').textContent  = '✏️ Modifica Post';
   document.getElementById('fDate').value            = p.date     || '';
   document.getElementById('fTime').value            = p.time     || '';
@@ -1025,6 +1081,7 @@ function openEdit(id) {
   updateCount();
   refreshPlat();
   refreshStat();
+  renderCoverSlot();
   document.getElementById('editOverlay').classList.remove('hidden');
 }
 
@@ -1047,6 +1104,8 @@ function savePost() {
     hashtags: document.getElementById('fHashtags').value.trim(),
     notes:    document.getElementById('fNotes').value.trim(),
   };
+
+  data.image = postImage;
 
   if (editId) {
     const i = posts.findIndex(x => x.id === editId);
@@ -1071,6 +1130,53 @@ function deletePost() {
   renderCal();
   closeEdit();
   toast('Post eliminato');
+}
+
+// ──────────────────────────────────────────
+// COPERTINA SINGOLA
+// ──────────────────────────────────────────
+function renderCoverSlot() {
+  const slot = document.getElementById('coverSlot');
+  slot.className = 'cover-slot' + (postImage ? ' has-img' : '');
+  slot.innerHTML = '';
+
+  if (postImage) {
+    const img = document.createElement('img');
+    img.src = postImage;
+    img.alt = 'Copertina';
+    slot.appendChild(img);
+
+    const removeBtn = document.createElement('button');
+    removeBtn.className = 'img-remove';
+    removeBtn.innerHTML = '×';
+    removeBtn.title = 'Rimuovi copertina';
+    removeBtn.addEventListener('click', ev => {
+      ev.stopPropagation();
+      postImage = null;
+      renderCoverSlot();
+    });
+    slot.appendChild(removeBtn);
+  } else {
+    slot.innerHTML = `<span class="slot-icon">🖼️</span><span class="slot-lbl">Clicca per aggiungere la copertina</span>`;
+  }
+}
+
+function triggerImgUpload() {
+  if (postImage) return; // già presente — clicca × per rimuovere
+  const inp = document.createElement('input');
+  inp.type = 'file';
+  inp.accept = 'image/*';
+  inp.addEventListener('change', () => {
+    const file = inp.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      postImage = e.target.result;
+      renderCoverSlot();
+    };
+    reader.readAsDataURL(file);
+  });
+  inp.click();
 }
 
 function updateCount() {
@@ -1154,11 +1260,16 @@ async function syncSave() {
   setSyncLabel('🔄 Salvataggio…');
 
   try {
+    // Strip copertina before sync (base64 troppo grande per Sheets — resta in locale)
+    const postsForSync = posts.map(p => {
+      const { image, ...rest } = p;
+      return { ...rest, hasImage: image ? '1' : '0' };
+    });
     await fetch(scriptUrl, {
       method: 'POST',
       mode: 'no-cors',
       headers: { 'Content-Type': 'text/plain' },
-      body: JSON.stringify({ posts }),
+      body: JSON.stringify({ posts: postsForSync }),
     });
     // no-cors → risposta opaca: verifica con GET
     await wait(1500);
