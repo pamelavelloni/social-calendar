@@ -1169,14 +1169,35 @@ function triggerImgUpload() {
   inp.addEventListener('change', () => {
     const file = inp.files[0];
     if (!file) return;
+    compressImage(file, 800, 0.65).then(b64 => {
+      postImage = b64;
+      renderCoverSlot();
+    });
+  });
+  inp.click();
+}
+
+// Ridimensiona e comprime un file immagine prima di salvarla
+function compressImage(file, maxPx, quality) {
+  return new Promise(resolve => {
     const reader = new FileReader();
     reader.onload = e => {
-      postImage = e.target.result;
-      renderCoverSlot();
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        let w = img.width, h = img.height;
+        if (w > maxPx || h > maxPx) {
+          if (w > h) { h = Math.round(h * maxPx / w); w = maxPx; }
+          else       { w = Math.round(w * maxPx / h); h = maxPx; }
+        }
+        canvas.width = w; canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.src = e.target.result;
     };
     reader.readAsDataURL(file);
   });
-  inp.click();
 }
 
 function updateCount() {
@@ -1400,7 +1421,13 @@ function escH(s) {
 
 function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
 
-function saveLocal() { localStorage.setItem('sc_posts', JSON.stringify(posts)); }
+function saveLocal() {
+  try {
+    localStorage.setItem('sc_posts', JSON.stringify(posts));
+  } catch(e) {
+    toast('⚠️ Spazio locale esaurito — prova a rimuovere alcune copertine', 'err');
+  }
+}
 
 function loadLocal() {
   try {
